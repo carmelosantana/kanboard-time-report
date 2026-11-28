@@ -20,15 +20,20 @@ class AiSummaryModelTest extends Base
         };
     }
 
-    /** An AiConnector 1.7+ stand-in: withAttribution() records the array and returns itself. */
+    /**
+     * An AiConnector 1.7+ stand-in. Like the real one, withAttribution() returns a CLONE carrying the
+     * attribution; structured() records the attribution it runs with into $seen, shared by every
+     * clone. A discarded clone shows up as [null].
+     */
     private function attributingRegistry(): object
     {
         return new class {
-            public ?array $attribution = null;
-            public int $calls = 0;
-            public function withAttribution(array $a): static { $this->attribution = $a; return $this; }
+            public \ArrayObject $seen;
+            private ?array $attribution = null;
+            public function __construct() { $this->seen = new \ArrayObject(); }
+            public function withAttribution(array $a): static { $c = clone $this; $c->attribution = $a; return $c; }
             public function structured(array $messages, string $schema, ?string $profileId = null): array {
-                $this->calls++;
+                $this->seen[] = $this->attribution;
                 return ['summary' => 'ok', 'highlights' => []];
             }
         };
@@ -59,9 +64,8 @@ class AiSummaryModelTest extends Base
         $reg = $this->attributingRegistry();
         $quota = $this->fakeQuota();
         $this->attributedModel($reg, $quota)->summarize($this->detail(), 'p', 12);
-        $this->assertSame(['feature' => 'timereport.summary', 'project_id' => 12], $reg->attribution);
-        $this->assertSame($quota->calls[0][1], $reg->attribution['feature'], 'the same feature id the quota saw');
-        $this->assertSame(1, $reg->calls);
+        $this->assertSame([['feature' => 'timereport.summary', 'project_id' => 12]], $reg->seen->getArrayCopy(), 'structured() ran on the attributed clone');
+        $this->assertSame($quota->calls[0][1], $reg->seen[0]['feature'], 'the same feature id the quota saw');
     }
 
     public function testSummarizeTaskIsAttributedToTheRowFeatureProjectAndTask(): void
@@ -69,8 +73,8 @@ class AiSummaryModelTest extends Base
         $reg = $this->attributingRegistry();
         $quota = $this->fakeQuota();
         $this->attributedModel($reg, $quota)->summarizeTask(['task_id' => 7, 'title' => 'X', 'hours' => 1.0, 'subtasks' => []], 'p', 12);
-        $this->assertSame(['feature' => 'timereport.row_summary', 'project_id' => 12, 'task_id' => 7], $reg->attribution);
-        $this->assertSame($quota->calls[0][1], $reg->attribution['feature']);
+        $this->assertSame([['feature' => 'timereport.row_summary', 'project_id' => 12, 'task_id' => 7]], $reg->seen->getArrayCopy(), 'structured() ran on the attributed clone');
+        $this->assertSame($quota->calls[0][1], $reg->seen[0]['feature']);
     }
 
     public function testSummarizeAggregateIsAttributedToTheRowFeatureAndProject(): void
@@ -78,8 +82,8 @@ class AiSummaryModelTest extends Base
         $reg = $this->attributingRegistry();
         $quota = $this->fakeQuota();
         $this->attributedModel($reg, $quota)->summarizeAggregate('day', '2026-03-10', [['summary' => 's', 'highlights' => []]], 'p', 12);
-        $this->assertSame(['feature' => 'timereport.row_summary', 'project_id' => 12], $reg->attribution);
-        $this->assertSame($quota->calls[0][1], $reg->attribution['feature']);
+        $this->assertSame([['feature' => 'timereport.row_summary', 'project_id' => 12]], $reg->seen->getArrayCopy(), 'structured() ran on the attributed clone');
+        $this->assertSame($quota->calls[0][1], $reg->seen[0]['feature']);
     }
 
     public function testARegistryWithoutAttributionStillSummarizes(): void
