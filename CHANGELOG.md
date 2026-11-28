@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- AI summaries are attributed for Purser: the report summary and the per-row summaries carry their routing feature, the report's project (none when it spans several) and, for a task row, the task. The AiConnector recommendation asks for 1.7.0; AI Connector 1.4–1.6 still works, without Purser attribution.
+
 ## 1.8.0 — 2026-11-27
 
 ### Changed
