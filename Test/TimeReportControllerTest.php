@@ -106,7 +106,7 @@ class TimeReportControllerTest extends Base
 
         // Fake AI model — returns a canned summary, no network.
         $fakeAi = new class($this->container) extends \Kanboard\Plugin\TimeReport\Model\AiSummaryModel {
-            public function summarize(array $detailTasks, ?string $profileId = null): array
+            public function summarize(array $detailTasks, ?string $profileId = null, ?int $projectId = null): array
             {
                 return ['summary' => 'canned', 'highlights' => []];
             }
@@ -158,7 +158,7 @@ class TimeReportControllerTest extends Base
         };
         $this->container['timeReportModel'] = fn ($c) => $fakeModel;
         $this->container['aiSummaryModel'] = fn ($c) => new class($c) extends \Kanboard\Plugin\TimeReport\Model\AiSummaryModel {
-            public function summarize(array $detailTasks, ?string $profileId = null): array
+            public function summarize(array $detailTasks, ?string $profileId = null, ?int $projectId = null): array
             {
                 return ['summary' => 'canned', 'highlights' => []];
             }
@@ -277,7 +277,7 @@ class TimeReportControllerTest extends Base
             }
         };
         $this->container['aiSummaryModel'] = fn ($c) => new class($c) extends \Kanboard\Plugin\TimeReport\Model\AiSummaryModel {
-            public function summarize(array $detailTasks, ?string $profileId = null): array
+            public function summarize(array $detailTasks, ?string $profileId = null, ?int $projectId = null): array
             {
                 throw new \Kanboard\Plugin\TimeReport\Model\AiSummaryRefused('You have reached the AI limit.');
             }

@@ -444,7 +444,7 @@ class TimeReportController extends BaseController
             if ($contentRow === null) {
                 continue;
             }
-            [$summary, $hash, $stale] = $this->resolveTaskSummary($contentRow, $includeDescriptions, $force, $profileId);
+            [$summary, $hash, $stale] = $this->resolveTaskSummary($contentRow, $includeDescriptions, $force, $profileId, $this->routingProject($projectId));
             $memberHashes[$taskId]    = $hash;
             $memberSummaries[]        = ['title' => $contentRow['title'], 'summary' => $summary['summary'], 'highlights' => $summary['highlights']];
             $anyStale = $anyStale || $stale;
@@ -500,7 +500,7 @@ class TimeReportController extends BaseController
      *
      * @return array{0: array{summary:string,highlights:array}, 1: string, 2: bool} [summary, currentHash, stale]
      */
-    protected function resolveTaskSummary(array $contentRow, bool $includeDescriptions, bool $force, ?string $profileId): array
+    protected function resolveTaskSummary(array $contentRow, bool $includeDescriptions, bool $force, ?string $profileId, ?int $routingProject = null): array
     {
         $hash   = TimeReportModel::taskContentHash($contentRow, $includeDescriptions);
         $cache  = $this->aiSummaryCache;
@@ -508,7 +508,7 @@ class TimeReportController extends BaseController
         $state  = AiSummaryCache::classify($cached, $hash);
 
         if ($force || $state === 'missing') {
-            $generated = $this->aiSummaryModel->summarizeTask($contentRow, $profileId);
+            $generated = $this->aiSummaryModel->summarizeTask($contentRow, $profileId, $routingProject);
             $cache->saveTask((int) $contentRow['task_id'], $hash, $generated['summary'], $generated['highlights']);
             return [$generated, $hash, false];
         }
@@ -537,7 +537,7 @@ class TimeReportController extends BaseController
         // and it re-composes cleanly once the members are regenerated (force below,
         // which regenerates the members first so $anyStale is false).
         if ($force || ($state === 'missing' && ! $anyStale)) {
-            $generated = $this->aiSummaryModel->summarizeAggregate($granularity, $rowLabel, $memberSummaries, $profileId);
+            $generated = $this->aiSummaryModel->summarizeAggregate($granularity, $rowLabel, $memberSummaries, $profileId, $this->routingProject($projectId));
             $cache->saveAggregate($projectId, $granularity, $rowKey, $aggHash, $generated['summary'], $generated['highlights']);
             return ['summary' => $generated['summary'], 'highlights' => $generated['highlights'], 'stale' => false];
         }
@@ -582,7 +582,7 @@ class TimeReportController extends BaseController
                 if ($profileId === '') {
                     throw new AiSummaryRefused(t('AI summaries are not available.'));
                 }
-                $report['ai'] = $this->aiSummaryModel->summarize($report['detail'], $profileId);
+                $report['ai'] = $this->aiSummaryModel->summarize($report['detail'], $profileId, $this->routingProject($projectId));
             } catch (AiSummaryRefused $e) {
                 $report['ai'] = ['summary' => '', 'highlights' => [], 'error' => $e->getMessage()];
             } catch (\Throwable $e) {

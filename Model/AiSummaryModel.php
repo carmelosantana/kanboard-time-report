@@ -55,9 +55,10 @@ class AiSummaryModel extends Base
         . 'across the tasks. Use only what the per-task summaries state; do not introduce work '
         . 'not present in them.';
 
-    private ?ProviderRegistry $injectedRegistry = null;
+    /** A ProviderRegistry or a test stand-in (has structured(), and withAttribution() on AiConnector 1.7.0+). */
+    private ?object $injectedRegistry = null;
 
-    public function setRegistry(ProviderRegistry $registry): void
+    public function setRegistry(object $registry): void
     {
         $this->injectedRegistry = $registry;
     }
@@ -75,7 +76,7 @@ class AiSummaryModel extends Base
      *
      * @throws AiSummaryRefused
      */
-    private function structured(array $messages, ?string $profileId, string $feature): array
+    private function structured(array $messages, ?string $profileId, string $feature, array $attribution = []): array
     {
         $quota = $this->injectedQuota ?? new AiQuota($this->container);
         $refusal = $quota->consume((int) $this->userSession->getId(), $feature, [...array_column($messages, 'content'), json_encode(self::SCHEMA)]);
@@ -83,6 +84,10 @@ class AiSummaryModel extends Base
             throw new AiSummaryRefused($refusal);
         }
         $registry = $this->injectedRegistry ?? new ProviderRegistry($this->container);
+        // AiConnector 1.7.0+ attributes the spend for Purser; older versions are called as before.
+        if (method_exists($registry, 'withAttribution')) {
+            $registry = $registry->withAttribution(['feature' => $feature] + $attribution);
+        }
         return $registry->structured($messages, json_encode(self::SCHEMA), $profileId);
     }
 
@@ -92,9 +97,9 @@ class AiSummaryModel extends Base
      * @param  array $detailTasks DetailRow[]
      * @return array{summary:string, highlights:string[]}
      */
-    public function summarize(array $detailTasks, ?string $profileId = null): array
+    public function summarize(array $detailTasks, ?string $profileId = null, ?int $projectId = null): array
     {
-        $decoded = $this->structured($this->buildMessages($detailTasks), $profileId, 'timereport.summary');
+        $decoded = $this->structured($this->buildMessages($detailTasks), $profileId, 'timereport.summary', ['project_id' => $projectId]);
         return $this->normalise($decoded);
     }
 
@@ -104,9 +109,10 @@ class AiSummaryModel extends Base
      * @param  array $row DetailRow
      * @return array{summary:string, highlights:string[]}
      */
-    public function summarizeTask(array $row, ?string $profileId = null): array
+    public function summarizeTask(array $row, ?string $profileId = null, ?int $projectId = null): array
     {
-        $decoded = $this->structured($this->buildTaskMessages($row), $profileId, 'timereport.row_summary');
+        $attribution = ['project_id' => $projectId, 'task_id' => isset($row['task_id']) ? (int) $row['task_id'] : null];
+        $decoded = $this->structured($this->buildTaskMessages($row), $profileId, 'timereport.row_summary', $attribution);
         return $this->normalise($decoded);
     }
 
@@ -117,9 +123,9 @@ class AiSummaryModel extends Base
      * @param  array $memberTaskSummaries list<array{title?:string,summary:string,highlights?:string[]}>
      * @return array{summary:string, highlights:string[]}
      */
-    public function summarizeAggregate(string $granularity, string $rowLabel, array $memberTaskSummaries, ?string $profileId = null): array
+    public function summarizeAggregate(string $granularity, string $rowLabel, array $memberTaskSummaries, ?string $profileId = null, ?int $projectId = null): array
     {
-        $decoded = $this->structured($this->buildAggregateMessages($granularity, $rowLabel, $memberTaskSummaries), $profileId, 'timereport.row_summary');
+        $decoded = $this->structured($this->buildAggregateMessages($granularity, $rowLabel, $memberTaskSummaries), $profileId, 'timereport.row_summary', ['project_id' => $projectId]);
         return $this->normalise($decoded);
     }
 

@@ -36,11 +36,13 @@ class ModelRoutingTest extends Base
         }
     }
 
-    public function testTheAiConnectorFloorIs140(): void
+    public function testTheAiConnectorFloorIs170(): void
     {
         $j = json_decode(file_get_contents(dirname(__DIR__) . '/plugin.json'), true);
         $deps = array_column($j['recommends'], 'min_version', 'plugin');
-        $this->assertSame('1.4.0', $deps['AiConnector']);
+        $this->assertSame('1.7.0', $deps['AiConnector']); // usage attribution for Purser
+        $reasons = array_column($j['recommends'], 'reason', 'plugin');
+        $this->assertStringEndsWith('and attributes its AI spend for Purser', $reasons['AiConnector']);
     }
 
     public function testTheGateNeedsTheRoutingApi(): void
@@ -61,9 +63,11 @@ class ModelRoutingTest extends Base
         };
         $this->container['aiSummaryModel'] = fn ($c) => new class($c) extends AiSummaryModel {
             public array $profiles = [];
-            public function summarize(array $detailTasks, ?string $profileId = null): array
+            public array $projects = [];
+            public function summarize(array $detailTasks, ?string $profileId = null, ?int $projectId = null): array
             {
                 $this->profiles[] = $profileId;
+                $this->projects[] = $projectId;
                 return ['summary' => 'canned', 'highlights' => []];
             }
         };
@@ -89,6 +93,7 @@ class ModelRoutingTest extends Base
         $this->assertSame('canned', $report['ai']['summary']);
         $this->assertSame(['routed'], $this->container['aiSummaryModel']->profiles, 'the resolved id, never the posted one, reaches the model');
         $this->assertSame('deep', $report['ai_profile'], 'the pick rides on the report so the row forms forward it');
+        $this->assertSame([5], $this->container['aiSummaryModel']->projects, 'the summary is attributed to the routing project');
     }
 
     public function testAMultiProjectReportResolvesWithNoProject(): void
@@ -97,6 +102,7 @@ class ModelRoutingTest extends Base
         $this->summaryController($registry, ['project_id' => '0'])->build();
 
         $this->assertSame([['timereport.summary', null, null]], $registry->resolves);
+        $this->assertSame([null], $this->container['aiSummaryModel']->projects, 'a multi-project summary is attributed to no project');
     }
 
     public function testNothingReadyMeansNoSummaryAndNoCall(): void

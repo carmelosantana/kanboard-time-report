@@ -20,6 +20,79 @@ class AiSummaryModelTest extends Base
         };
     }
 
+    /** An AiConnector 1.7+ stand-in: withAttribution() records the array and returns itself. */
+    private function attributingRegistry(): object
+    {
+        return new class {
+            public ?array $attribution = null;
+            public int $calls = 0;
+            public function withAttribution(array $a): static { $this->attribution = $a; return $this; }
+            public function structured(array $messages, string $schema, ?string $profileId = null): array {
+                $this->calls++;
+                return ['summary' => 'ok', 'highlights' => []];
+            }
+        };
+    }
+
+    /** An AiConnector 1.4–1.6 stand-in: structured() only, no withAttribution(). */
+    private function legacyRegistry(): object
+    {
+        return new class {
+            public int $calls = 0;
+            public function structured(array $messages, string $schema, ?string $profileId = null): array {
+                $this->calls++;
+                return ['summary' => 'legacy', 'highlights' => []];
+            }
+        };
+    }
+
+    private function attributedModel(object $registry, ?object $quota = null): AiSummaryModel
+    {
+        $m = new AiSummaryModel($this->container);
+        $m->setRegistry($registry);
+        $m->setQuota($quota ?? $this->fakeQuota());
+        return $m;
+    }
+
+    public function testSummarizeIsAttributedToTheSummaryFeatureAndProject(): void
+    {
+        $reg = $this->attributingRegistry();
+        $quota = $this->fakeQuota();
+        $this->attributedModel($reg, $quota)->summarize($this->detail(), 'p', 12);
+        $this->assertSame(['feature' => 'timereport.summary', 'project_id' => 12], $reg->attribution);
+        $this->assertSame($quota->calls[0][1], $reg->attribution['feature'], 'the same feature id the quota saw');
+        $this->assertSame(1, $reg->calls);
+    }
+
+    public function testSummarizeTaskIsAttributedToTheRowFeatureProjectAndTask(): void
+    {
+        $reg = $this->attributingRegistry();
+        $quota = $this->fakeQuota();
+        $this->attributedModel($reg, $quota)->summarizeTask(['task_id' => 7, 'title' => 'X', 'hours' => 1.0, 'subtasks' => []], 'p', 12);
+        $this->assertSame(['feature' => 'timereport.row_summary', 'project_id' => 12, 'task_id' => 7], $reg->attribution);
+        $this->assertSame($quota->calls[0][1], $reg->attribution['feature']);
+    }
+
+    public function testSummarizeAggregateIsAttributedToTheRowFeatureAndProject(): void
+    {
+        $reg = $this->attributingRegistry();
+        $quota = $this->fakeQuota();
+        $this->attributedModel($reg, $quota)->summarizeAggregate('day', '2026-03-10', [['summary' => 's', 'highlights' => []]], 'p', 12);
+        $this->assertSame(['feature' => 'timereport.row_summary', 'project_id' => 12], $reg->attribution);
+        $this->assertSame($quota->calls[0][1], $reg->attribution['feature']);
+    }
+
+    public function testARegistryWithoutAttributionStillSummarizes(): void
+    {
+        // AiConnector 1.4–1.6: no withAttribution(), structured() is called as before.
+        $reg = $this->legacyRegistry();
+        $m = $this->attributedModel($reg);
+        $this->assertSame('legacy', $m->summarize($this->detail(), 'p', 12)['summary']);
+        $this->assertSame('legacy', $m->summarizeTask(['task_id' => 7, 'title' => 'X', 'hours' => 1.0, 'subtasks' => []], 'p', 12)['summary']);
+        $this->assertSame('legacy', $m->summarizeAggregate('day', 'D', [['summary' => 's', 'highlights' => []]])['summary']);
+        $this->assertSame(3, $reg->calls);
+    }
+
     private function model(mixed $return): AiSummaryModel
     {
         $m = new AiSummaryModel($this->container);

@@ -27,6 +27,8 @@ class RowSummaryEndpointTest extends Base
     private int $aggCalls = 0;
     public ?string $lastTaskProfile = 'unset';
     public ?string $lastAggProfile = 'unset';
+    public int|string|null $lastTaskProject = 'unset';
+    public int|string|null $lastAggProject = 'unset';
 
     protected function setUp(): void
     {
@@ -47,20 +49,20 @@ class RowSummaryEndpointTest extends Base
         $this->container['aiSummaryModel'] = function ($c) use ($test) {
             return new class($c, $test) extends AiSummaryModel {
                 public function __construct($c, private $test) { parent::__construct($c); }
-                public function summarizeTask(array $row, ?string $profileId = null): array {
-                    $this->test->bumpTask($profileId);
+                public function summarizeTask(array $row, ?string $profileId = null, ?int $projectId = null): array {
+                    $this->test->bumpTask($profileId, $projectId);
                     return ['summary' => 'TASK:' . ($row['title'] ?? ''), 'highlights' => ['h']];
                 }
-                public function summarizeAggregate(string $g, string $label, array $members, ?string $profileId = null): array {
-                    $this->test->bumpAgg($profileId);
+                public function summarizeAggregate(string $g, string $label, array $members, ?string $profileId = null, ?int $projectId = null): array {
+                    $this->test->bumpAgg($profileId, $projectId);
                     return ['summary' => 'AGG:' . $label . ':' . count($members), 'highlights' => []];
                 }
             };
         };
     }
 
-    public function bumpTask(?string $profileId = null): void { $this->taskCalls++; $this->lastTaskProfile = $profileId; }
-    public function bumpAgg(?string $profileId = null): void { $this->aggCalls++; $this->lastAggProfile = $profileId; }
+    public function bumpTask(?string $profileId = null, ?int $projectId = null): void { $this->taskCalls++; $this->lastTaskProfile = $profileId; $this->lastTaskProject = $projectId; }
+    public function bumpAgg(?string $profileId = null, ?int $projectId = null): void { $this->aggCalls++; $this->lastAggProfile = $profileId; $this->lastAggProject = $projectId; }
 
     private function controller(): object
     {
@@ -278,6 +280,8 @@ class RowSummaryEndpointTest extends Base
         $this->assertSame('timereport.row_summary', $this->registry->resolves[0][0], 'the aggregate summary routes as row_summary');
         $this->assertSame('p-luna', $this->lastTaskProfile, 'member generation honors the profile');
         $this->assertSame('p-luna', $this->lastAggProfile, 'aggregate composition honors the profile');
+        $this->assertSame($projectId, $this->lastTaskProject, 'member generation is attributed to the project');
+        $this->assertSame($projectId, $this->lastAggProject, 'aggregate composition is attributed to the project');
     }
 
     public function testNothingReadyMakesNoGenerationCall(): void
