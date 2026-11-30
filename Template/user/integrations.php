@@ -10,9 +10,13 @@ $trValues = [$trKey => ($values[$trKey] ?? '0') === '1' ? '1' : '0'];
 ?>
 <h3><?= t('Time Report') ?></h3>
 <div class="panel">
-    <?= $this->form->label(t('Week starts on'), $trKey) ?>
-    <?= $this->form->select($trKey, ['0' => t('Sunday'), '1' => t('Monday')], $trValues) ?>
-    <p class="form-help"><?= t('Used by the "This week" and "Last week" shortcuts and the per-week breakdown.') ?></p>
+    <div data-slot="setting" data-width="sm">
+        <?= $this->form->label(t('Week starts on'), $trKey) ?>
+        <p class="form-help" data-part="desc" id="timereport-week-start-desc"><?= t('Used by the "This week" and "Last week" shortcuts and the per-week breakdown.') ?></p>
+        <div data-part="control">
+            <?= $this->form->select($trKey, ['0' => t('Sunday'), '1' => t('Monday')], $trValues, [], ['aria-describedby="timereport-week-start-desc"']) ?>
+        </div>
+    </div>
     <div class="form-actions">
         <button type="submit" class="btn btn-blue"><?= t('Save') ?></button>
     </div>

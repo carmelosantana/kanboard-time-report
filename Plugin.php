@@ -99,10 +99,16 @@ class Plugin extends Base
         // ── Admin notice while TaskProgressBar is loaded (spec Kanboard #5382; visible, not theme-gated) ──
         $this->template->hook->attach('template:layout:top', 'TimeReport:config/tpb_notice');
 
-        // ── Assets (CSP-safe: external files, delegated JS) ───────────────────
-        $this->hook->on('template:layout:css', ['template' => 'plugins/TimeReport/Assets/css/timereport.css']);
+        // Board card meters and the layout's XP level need the progress sheet sitewide.
         $this->hook->on('template:layout:css', ['template' => 'plugins/TimeReport/Assets/css/progress.css']);
-        $this->hook->on('template:layout:js', ['template' => 'plugins/TimeReport/Assets/js/timereport.js']);
+
+        // The router is populated by the time app.bootstrap runs.
+        $this->on('app.bootstrap', function (): void {
+            if ($this->router->getPlugin() === 'TimeReport' && $this->router->getController() === 'TimeReportController') {
+                $this->hook->on('template:layout:css', ['template' => 'plugins/TimeReport/Assets/css/timereport.css']);
+                $this->hook->on('template:layout:js', ['template' => 'plugins/TimeReport/Assets/js/timereport.js']);
+            }
+        });
     }
 
     /** True when the PHP runtime satisfies the >= 8.4 gate. $versionId override for tests. */

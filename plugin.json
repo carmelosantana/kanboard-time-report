@@ -9,6 +9,7 @@
     "php_version": ">=8.4",
     "recommends": [
         { "plugin": "AiConnector", "min_version": "1.7.0", "reason": "adds an AI narrative summary of the completed work (the report works fully without it), and attributes its AI spend for Purser" },
-        { "plugin": "Agents", "min_version": "0.3.0", "reason": "adds party XP totals: an owner's level includes their agents' work (progress works fully without it)" }
+        { "plugin": "Agents", "min_version": "0.3.0", "reason": "adds party XP totals: an owner's level includes their agents' work (progress works fully without it)" },
+        { "plugin": "Harbor", "min_version": "2.3.0", "reason": "styles TimeReport's integration settings and provides theme colors for reports and progress meters" }
     ]
 }

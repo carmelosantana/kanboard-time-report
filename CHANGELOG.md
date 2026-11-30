@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The description-sharing toggle and week-start preference use Harbor settings rows in Kanboard's Integrations forms.
+- Reports and progress meters use Harbor 2.3.0 theme colors with standalone fallbacks. Report CSS and JavaScript load only on TimeReport routes, while the progress stylesheet remains available across Kanboard.
+
 ## 1.9.0 — 2026-11-30
 
 ### Changed

@@ -40,9 +40,9 @@ class PluginMetaTest extends Base
     public function testRecommendsArrayShape(): void
     {
         $j = $this->json();
-        $this->assertArrayNotHasKey('requires', $j, 'AiConnector and Agents must be recommends, never requires');
-        $this->assertSame(['AiConnector', 'Agents'], array_column($j['recommends'], 'plugin'));
-        $this->assertSame(['1.7.0', '0.3.0'], array_column($j['recommends'], 'min_version'), 'bare semver, no ">=" prefix');
+        $this->assertArrayNotHasKey('requires', $j, 'AiConnector, Agents and Harbor are optional');
+        $this->assertSame(['AiConnector', 'Agents', 'Harbor'], array_column($j['recommends'], 'plugin'));
+        $this->assertSame(['1.7.0', '0.3.0', '2.3.0'], array_column($j['recommends'], 'min_version'), 'bare semver, no ">=" prefix');
         foreach ($j['recommends'] as $dep) {
             $this->assertStringStartsNotWith('>=', $dep['min_version']);
             $this->assertNotEmpty($dep['reason']);

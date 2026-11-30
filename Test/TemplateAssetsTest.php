@@ -3,9 +3,56 @@
 require_once 'tests/units/Base.php';
 
 use KanboardTests\units\Base;
+use Kanboard\Plugin\TimeReport\Model\TimeReportModel;
+use Kanboard\Plugin\TimeReport\Plugin;
+use Kanboard\ServiceProvider\ApiProvider;
 
 class TemplateAssetsTest extends Base
 {
+    public function testIntegrationRowsFollowTheSettingContract(): void
+    {
+        $this->container->register(new ApiProvider());
+        (new Plugin($this->container))->initialize();
+        $user = $this->container['userModel']->getById(1);
+        $this->container['userSession']->initialize($user);
+
+        $adminKey = 'timereport_send_descriptions';
+        $profileKey = TimeReportModel::WEEK_START_KEY;
+        $pages = [
+            ['config/integrations', $adminKey, 'input[@type="checkbox"][@data-slot="switch"][@role="switch"]', '@data-kind="toggle" and @data-width="xs"', 'Off by default.'],
+            ['user_view/integrations', $profileKey, 'select', '@data-width="sm"', 'This week'],
+        ];
+        foreach ($pages as [$template, $key, $input, $rowAttribute, $help]) {
+            $html = $this->container['template']->render($template, ['user' => $user, 'values' => [$key => '1']]);
+            $document = new DOMDocument();
+            $document->loadHTML($html);
+            $xpath = new DOMXPath($document);
+            $row = '//form//*[@data-slot="setting"][' . $rowAttribute . ']';
+            $this->assertSame(1, $xpath->query('//form')->length, $template);
+            $this->assertSame(1, $xpath->query($row)->length, $template);
+            $this->assertSame(0, $xpath->query('//*[@data-slot="settings-page" or @data-slot="save-bar" or @data-settings-form]')->length);
+
+            $control = $xpath->query($row . '//*[@data-part="control"]/' . $input . '[@name="' . $key . '"]')->item(0);
+            $this->assertInstanceOf(DOMElement::class, $control, $template);
+            $id = $control->getAttribute('id');
+            $this->assertNotSame('', $id, $template);
+            $this->assertNotSame('', trim($xpath->evaluate('string(' . $row . '//label[@for="' . $id . '"])')), $template);
+            $description = $row . '//*[@data-part="desc"][contains(concat(" ", normalize-space(@class), " "), " form-help ")]';
+            $this->assertStringContainsString($help, $xpath->evaluate('normalize-space(' . $description . ')'), $template);
+            $this->assertNotSame('', $control->getAttribute('aria-describedby'), $template);
+            $this->assertSame($xpath->evaluate('string(' . $description . '/@id)'), $control->getAttribute('aria-describedby'), $template);
+
+            if ($key === $adminKey) {
+                $inputs = $xpath->query('//form//input[@name="' . $key . '"]');
+                $this->assertSame(2, $inputs->length);
+                $this->assertSame('hidden', $inputs->item(0)->getAttribute('type'));
+                $this->assertSame('0', $inputs->item(0)->getAttribute('value'));
+                $this->assertSame('checkbox', $inputs->item(1)->getAttribute('type'));
+                $this->assertTrue($control->hasAttribute('checked'));
+            }
+        }
+    }
+
     private function tpl(string $rel): string
     {
         return file_get_contents(dirname(__DIR__) . '/Template/report/' . $rel);
