@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 1.10.0 — 2026-11-30
 
 ### Changed
 - The description-sharing toggle and week-start preference use Harbor settings rows in Kanboard's Integrations forms.
