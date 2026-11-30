@@ -133,7 +133,7 @@ class Plugin extends Base
 
     public function getPluginVersion(): string
     {
-        return '1.8.0';
+        return '1.9.0';
     }
 
     public function getPluginHomepage(): string
