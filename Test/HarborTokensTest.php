@@ -61,6 +61,52 @@ class HarborTokensTest extends Base
         }
     }
 
+    public function testReportSummaryStatesHaveDistinctSignals(): void
+    {
+        $default = $this->declarations(self::REPORT_CSS, '.tr-expander');
+        $this->assertMatchesRegularExpression('~\bcolor:\s*var\(--muted-foreground,~', $default);
+        $this->assertMatchesRegularExpression('~\bborder-left:\s*2px solid transparent;~', $default);
+
+        $hover = $this->declarations(self::REPORT_CSS, '.tr-expander:hover');
+        $this->assertMatchesRegularExpression('~\bcolor:\s*var\(--foreground,~', $hover);
+        $this->assertMatchesRegularExpression('~\bbackground:\s*var\(--highlight,~', $hover);
+
+        $saved = $this->declarations(self::REPORT_CSS, '.tr-expander.tr-has-summary');
+        $this->assertMatchesRegularExpression('~\bfont-weight:\s*600;~', $saved);
+        $this->assertMatchesRegularExpression('~\bborder-left-color:\s*var\(--primary,~', $saved);
+
+        $badge = $this->declarations(self::REPORT_CSS, '.tr-controlbar-ai');
+        $this->assertMatchesRegularExpression('~\bcolor:\s*var\(--primary-foreground,~', $badge);
+        $this->assertMatchesRegularExpression('~\bbackground:\s*var\(--primary,~', $badge);
+    }
+
+    public function testSubtaskProgressLabelHasItsOwnColumn(): void
+    {
+        $bar = $this->declarations(self::PROGRESS_CSS, '.tr-progress__bar');
+        $this->assertMatchesRegularExpression('~\bdisplay:\s*grid;~', $bar);
+        $this->assertMatchesRegularExpression('~\bgrid-template-columns:\s*minmax\(0,\s*1fr\) auto;~', $bar);
+
+        $track = $this->declarations(self::PROGRESS_CSS, '.tr-progress__bar::before');
+        $this->assertMatchesRegularExpression('~\bgrid-area:\s*1 / 1;~', $track);
+        $this->assertMatchesRegularExpression('~\bbackground:\s*var\(--muted,~', $track);
+
+        $fill = $this->declarations(self::PROGRESS_CSS, '.tr-progress__bar .tr-progress__fill');
+        $this->assertMatchesRegularExpression('~\bgrid-area:\s*1 / 1;~', $fill);
+        $this->assertDoesNotMatchRegularExpression('~\bposition:\s*absolute;~', $fill);
+        $this->assertMatchesRegularExpression('~\bwidth:\s*var\(--tr-pct,\s*0%\);~', $fill);
+        $this->assertMatchesRegularExpression('~\bbackground:\s*var\(--success,~', $fill);
+
+        $label = $this->declarations(self::PROGRESS_CSS, '.tr-progress__bar .tr-progress__label');
+        $this->assertMatchesRegularExpression('~\bgrid-area:\s*1 / 2;~', $label);
+        $this->assertMatchesRegularExpression('~\bcolor:\s*var\(--foreground,~', $label);
+    }
+
+    public function testOverBudgetFillUsesTheDestructiveTextToken(): void
+    {
+        $fill = $this->declarations(self::PROGRESS_CSS, '.tr-progress__time--over .tr-progress__fill');
+        $this->assertMatchesRegularExpression('~\bbackground:\s*var\(--destructive-text,~', $fill);
+    }
+
     public static function assetRoutes(): array
     {
         return [
@@ -106,7 +152,7 @@ class HarborTokensTest extends Base
                 // The existing TaskProgressBar compatibility rules hide duplicate meters and style the sitewide notice.
                 $this->assertMatchesRegularExpression(
                     '~\A(?:\.tr-(?:progress|track|level)[\w-]*(?:\s+\.tr-(?:progress|track|level)[\w-]*)*'
-                    . '|\.container-task-progress-bar|\.tr-tpb-notice(?: \.btn| \.tr-inline-form)?)\z~',
+                    . '|\.tr-progress__bar::before|\.container-task-progress-bar|\.tr-tpb-notice(?: \.btn| \.tr-inline-form)?)\z~',
                     $selector,
                     $selector
                 );
@@ -129,5 +175,13 @@ class HarborTokensTest extends Base
     private function stripComments(string $css): string
     {
         return preg_replace('~/\*.*?\*/~s', '', $css);
+    }
+
+    private function declarations(string $file, string $selector): string
+    {
+        $css = $this->stripComments(file_get_contents(__DIR__ . '/../' . $file));
+        $this->assertSame(1, preg_match('~(?:\A|\})\s*' . preg_quote($selector, '~') . '\s*\{([^{}]*)\}~', $css, $match), $selector);
+
+        return $match[1];
     }
 }

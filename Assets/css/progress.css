@@ -1,12 +1,13 @@
 /* TimeReport progress — theme contract v1 (docs/progress-contract.md). Themes restyle freely. */
 .tr-progress { display: grid; gap: 3px; margin: 4px 0 2px; }
-.tr-progress__bar { position: relative; height: 16px; border-radius: 4px; overflow: hidden; background: var(--muted, rgba(130, 130, 130, 0.18)); }
-.tr-progress__bar .tr-progress__fill { position: absolute; inset: 0 auto 0 0; width: var(--tr-pct, 0%); background: var(--success, #5cb85c); }
-.tr-progress__bar .tr-progress__label { position: relative; display: block; padding: 0 4px; font-size: 0.8em; line-height: 16px; color: var(--foreground, #333); }
+.tr-progress__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4px; }
+.tr-progress__bar::before { content: ""; grid-area: 1 / 1; border-radius: 4px; background: var(--muted, rgba(130, 130, 130, 0.18)); }
+.tr-progress__bar .tr-progress__fill { grid-area: 1 / 1; width: var(--tr-pct, 0%); border-radius: 4px; background: var(--success, #5cb85c); }
+.tr-progress__bar .tr-progress__label { grid-area: 1 / 2; font-size: 0.8em; line-height: 16px; color: var(--foreground, #333); }
 .tr-progress__time { display: flex; align-items: center; gap: 4px; font-size: 0.75em; color: var(--muted-foreground, #666); }
 .tr-progress__track { position: relative; flex: 1; height: 5px; border-radius: 3px; overflow: hidden; background: var(--muted, rgba(130, 130, 130, 0.18)); }
 .tr-progress__time .tr-progress__fill { position: absolute; inset: 0 auto 0 0; width: var(--tr-pct, 0%); background: var(--primary, #4b9fd5); }
-.tr-progress__time--over .tr-progress__fill { background: var(--destructive, #d9534f); }
+.tr-progress__time--over .tr-progress__fill { background: var(--destructive-text, #b94a48); }
 .tr-progress__time--over .tr-progress__label { color: var(--destructive-text, #b94a48); font-weight: bold; }
 
 /* Theme-only surfaces: emitted for themes, hidden in the stock UI (spec Kanboard #5380). */
