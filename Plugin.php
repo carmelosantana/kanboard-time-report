@@ -77,6 +77,14 @@ class Plugin extends Base
 
         // ── Entry-point link in the header user dropdown ──────────────────────
         $this->template->hook->attach('template:header:dropdown', 'TimeReport:report/header_dropdown');
+        // Harbor's launcher and command palette list the report from this entry.
+        $this->hook->on('kit:apps', static fn (): array => [[
+            'id' => 'timereport.report',
+            'label' => t('Time Report'),
+            'icon' => 'clock-o',
+            'route' => ['TimeReportController', 'index', 'plugin' => 'TimeReport'],
+            'keywords' => ['hours', 'timesheet', 'tracking', 'time spent', 'csv', 'export'],
+        ]]);
 
         // ── Entry links in the project ≡ menu (core passes $project) ──────────
         $this->template->hook->attach('template:project:dropdown', 'TimeReport:project/menu');
@@ -139,7 +147,7 @@ class Plugin extends Base
 
     public function getPluginVersion(): string
     {
-        return '1.10.0';
+        return '1.11.0';
     }
 
     public function getPluginHomepage(): string

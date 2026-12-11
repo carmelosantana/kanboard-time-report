@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0 — 2026-12-11
+
+- List Time Report in Harbor's app launcher.
+- Numeric columns were clipped on phones.
+- Tidier form rows and user list.
+
 ## 1.10.0 — 2026-11-30
 
 ### Changed

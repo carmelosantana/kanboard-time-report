@@ -6,15 +6,16 @@
 $values['start_date'] = $this->helper->timeReport->fieldDate((string) ($values['start_date'] ?? ''));
 $values['end_date']   = $this->helper->timeReport->fieldDate((string) ($values['end_date'] ?? ''));
 ?>
-<form method="post" action="<?= $this->url->href('TimeReportController', 'generate', ['plugin' => 'TimeReport']) ?>" autocomplete="off">
+<form method="post" class="tr-form" action="<?= $this->url->href('TimeReportController', 'generate', ['plugin' => 'TimeReport']) ?>" autocomplete="off">
     <?= $this->form->csrf() ?>
 
     <?= $this->form->label(t('Project'), 'project_id') ?>
     <?= $this->form->select('project_id', $projects, $values, [], ['required']) ?>
 
-    <?= $this->form->date(t('Start date'), 'start_date', $values, [], ['required']) ?>
-
-    <?= $this->form->date(t('End date'), 'end_date', $values, [], ['required']) ?>
+    <div class="tr-dates">
+        <div><?= $this->form->date(t('Start date'), 'start_date', $values, [], ['required']) ?></div>
+        <div><?= $this->form->date(t('End date'), 'end_date', $values, [], ['required']) ?></div>
+    </div>
     <?= $this->render('TimeReport:report/_presets') ?>
 
     <?= $this->form->label(t('Breakdown'), 'granularity') ?>

@@ -1,4 +1,4 @@
-# Runs this plugin's PHPUnit suite against Kanboard v1.2.47 on every PR and push to main.
+# Runs this plugin's PHPUnit suite against Kanboard v1.2.58 on every PR and push to main.
 # Managed from carmelosantana/kanboard-plugin-ci (templates/workflows/); update it with
 # scripts/sync-workflows.sh there rather than by hand.
 name: test
@@ -10,4 +10,4 @@ permissions:
   contents: read
 jobs:
   test:
-    uses: carmelosantana/kanboard-plugin-ci/.github/workflows/plugin-test.yml@21719ae8cc49d656a3644da8ea6c30093f0345be # harness 2026-11-25
+    uses: carmelosantana/kanboard-plugin-ci/.github/workflows/plugin-test.yml@27f038dfc951e7419b1508662df46c588e443a07 # harness 2026-12-07
