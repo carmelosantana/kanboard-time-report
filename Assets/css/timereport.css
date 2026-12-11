@@ -6,9 +6,9 @@
 .tr-toggles { margin: 1em 0; }
 .tr-ai-note { color: var(--muted-foreground, #888); font-size: 0.9em; margin: 0.25em 0; }
 .tr-ai-off { font-style: italic; }
-.tr-ai { margin-top: 1.5em; padding: 0.75em 1em; border-left: 3px solid var(--primary, #4b9fd5); background: color-mix(in srgb, var(--primary, #4b9fd5) 6%, transparent); }
+.tr-ai { margin-top: 1.5em; padding: 0.75em 1em; border-left: 3px solid var(--primary, #4b9fd5); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--primary, #4b9fd5) 6%, transparent); }
 .tr-ai-error { color: var(--destructive-text, #b94a48); }
-.tr-untracked { margin: 1em 0; padding: 0.75em 1em; border-left: 3px solid var(--warning, #b58900); background: color-mix(in srgb, var(--warning, #b58900) 8%, transparent); }
+.tr-untracked { margin: 1em 0; padding: 0.75em 1em; border-left: 3px solid var(--warning, #b58900); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--warning, #b58900) 8%, transparent); }
 .tr-untracked-banner { cursor: pointer; }
 .tr-untracked[open] > .tr-untracked-banner { margin-bottom: 0.5em; }
 .tr-check-col { width: 2.5em; text-align: center; }
@@ -30,10 +30,10 @@
 @keyframes tr-copy-fade { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
 /* Inline control bar (Option B) */
-.tr-controlbar { margin: 1em 0; padding: 0.5em 0.75em; border: 1px solid var(--border, rgba(0,0,0,0.08)); border-radius: 4px; background: var(--secondary, rgba(0,0,0,0.02)); }
+.tr-controlbar { margin: 1em 0; padding: 0.75em 1em; border: 1px solid var(--border, rgba(0,0,0,0.08)); border-radius: 10px; background: var(--secondary, rgba(0,0,0,0.02)); }
 .tr-controlbar-summary { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
 .tr-controlbar-crumbs { color: var(--muted-foreground, #555); }
-.tr-controlbar-ai { color: var(--primary-foreground, #fff); background: var(--primary, #6947ad); padding: 0.1em 0.35em; border-radius: 3px; font-weight: bold; }
+.tr-controlbar-ai { color: var(--primary-foreground, #fff); background: var(--primary, #6947ad); padding: 0.1em 0.4em; border-radius: 4px; font-size: 0.8em; font-weight: 600; }
 .tr-filters { margin-top: 0.75em; padding-top: 0.75em; border-top: 1px solid var(--border, rgba(0,0,0,0.08)); }
 .tr-edit-filters { white-space: nowrap; }
 
@@ -51,8 +51,39 @@
 .tr-stale-badge {
     display: inline-block; margin-bottom: 0.4em;
     font-size: 0.75em; padding: 0.15em 0.5em;
-    background: var(--warning, #b58900); color: var(--background, #fff); border-radius: 3px; text-transform: uppercase; letter-spacing: 0.03em;
+    background: var(--warning, #b58900); color: var(--background, #fff); border-radius: 4px;
 }
 
 .tr-presets { display: flex; gap: 0.4em; flex-wrap: wrap; margin: 0.4em 0 0.8em; }
-.tr-total-row th { border-top: 2px solid var(--border, rgba(0,0,0,0.15)); }
+.tr-total-row th { border-top: 1px solid var(--border, rgba(0,0,0,0.15)); }
+
+/* The report form: one readable column, the two dates side by side. */
+.tr-form { max-width: 36rem; }
+.tr-form select { max-width: 100%; }
+.tr-dates { display: flex; flex-wrap: wrap; gap: 0 1.5em; }
+.tr-toggles label { display: flex; align-items: center; gap: 0.5em; min-height: 2em; }
+.tr-toggles input[type="checkbox"] { margin: 0; }
+.tr-presets-note { color: var(--muted-foreground, #555); opacity: 1; }
+.tr-actions { flex-wrap: wrap; }
+
+/* Who the report covers: a wrapping row of names instead of a bulleted column. */
+.tr-users h3 { margin: 1.25em 0 0.25em; font-size: 1em; font-weight: 600; }
+.tr-user-list { display: flex; flex-wrap: wrap; gap: 0.25em 1.25em; margin: 0 0 0.75em; padding: 0; list-style: none; }
+.tr-user-list li { margin: 0; list-style: none; }
+.tr-user-list label { display: inline-flex; align-items: center; gap: 0.5em; min-height: 2em; margin: 0; }
+.tr-user-list input[type="checkbox"] { margin: 0; }
+.tr-users + .alert { margin-top: 1em; }
+
+/* The label column gets the room; the hour columns stay narrow and tabular. */
+.tr-breakdown th.tr-num { width: 7rem; }
+.tr-breakdown .tr-num, .tr-detail .tr-num { font-variant-numeric: tabular-nums; }
+
+/* Phones: names wrap instead of truncating to a few letters, and the detail table keeps its four useful columns. */
+@media (max-width: 640px) {
+    table.tr-breakdown, table.tr-detail { table-layout: auto; }
+    table.table-fixed:is(.tr-breakdown, .tr-detail) :is(th, td) { padding-left: 6px; padding-right: 6px; }
+    .tr-breakdown :is(th, td):is(.tr-num, .tr-expander-col), .tr-detail :is(th, td).tr-num { width: 1%; white-space: nowrap; }
+    .tr-breakdown td:not(.tr-num, .tr-expander-col), .tr-detail td:not(.tr-num) { white-space: normal; overflow-wrap: break-word; }
+    .tr-detail :is(th, td):is(:first-child, :nth-last-child(1), :nth-last-child(2)) { display: none; }
+    .tr-controlbar-summary { align-items: flex-start; }
+}

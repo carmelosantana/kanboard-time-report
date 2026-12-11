@@ -66,8 +66,10 @@ $trTotal = $this->helper->timeReport->formatHours((float) $report['total_hours']
         <?= $this->form->label(t('Project'), 'project_id') ?>
         <?= $this->form->select('project_id', $projects, $trValues, [], ['required']) ?>
 
-        <?= $this->form->date(t('Start date'), 'start_date', $trValues, [], ['required']) ?>
-        <?= $this->form->date(t('End date'), 'end_date', $trValues, [], ['required']) ?>
+        <div class="tr-dates">
+            <div><?= $this->form->date(t('Start date'), 'start_date', $trValues, [], ['required']) ?></div>
+            <div><?= $this->form->date(t('End date'), 'end_date', $trValues, [], ['required']) ?></div>
+        </div>
         <?= $this->render('TimeReport:report/_presets') ?>
 
         <?= $this->form->label(t('Breakdown'), 'granularity') ?>
