@@ -14,7 +14,7 @@
                 "start_date": {"type": "string", "maxLength": 10, "description": "First day, YYYY-MM-DD, in your Kanboard timezone."},
                 "end_date": {"type": "string", "maxLength": 10, "description": "Last day, inclusive, YYYY-MM-DD."},
                 "scope": {"type": "string", "enum": ["humans", "all", "self"], "description": "Default humans. all adds agents."},
-                "user_ids": {"type": "array", "items": {"type": "integer"}, "description": "Only these people, agents allowed, at most 100. Use instead of scope."},
+                "user_ids": {"type": "array", "items": {"type": "integer"}, "maxItems": 100, "description": "Only these people, agents allowed. Use instead of scope."},
                 "group_by": {"type": "string", "enum": ["user", "day", "week", "task", "total"], "description": "What each row sums. Default user."},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Rows to return. Default 50."},
                 "offset": {"type": "integer", "minimum": 0, "description": "The next_offset of the previous page."}
