@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Replaying an upgrade no longer duplicates manual hours, reimports completions or clears newer cache entries.
+
 ## 1.11.0 — 2026-12-11
 
 - List Time Report in Harbor's app launcher.
