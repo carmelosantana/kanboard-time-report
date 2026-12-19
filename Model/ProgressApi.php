@@ -139,7 +139,7 @@ class ProgressApi extends Base
     }
 
     /** @return array{}|array{0:int,1:int}|false  [] = lifetime; false = invalid, half-open or reversed */
-    private static function range($from, $to)
+    public static function range($from, $to)
     {
         if (($from === null || $from === '') && ($to === null || $to === '')) {
             return [];

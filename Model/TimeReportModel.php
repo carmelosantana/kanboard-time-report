@@ -736,12 +736,22 @@ class TimeReportModel extends Base
             $report['detail'] = $this->buildDetail($contributions, $taskRows, $subjectIds, $this->sendDescriptionsEnabled());
         }
 
-        // Scoped by PERMISSION, not by the subject set, so the warning is invariant
-        // under selection changes.
-        [$untrackedRecords, $trackedBySubtask, $untrackedTaskMeta] = $this->gatherUntrackedInputs($projectId, $canReportOthers ? null : $userId);
-        $report['untracked'] = self::findUntrackedSubtaskTime($untrackedRecords, $trackedBySubtask, $untrackedTaskMeta);
+        $report['untracked'] = $this->undatedTime($projectId, $userId);
 
         return $report;
+    }
+
+    /**
+     * Manual time with no entry date, which no report counts. Call assertProjectAccess() first.
+     *
+     * Scoped by PERMISSION, not by a report's subject set, so the warning is invariant
+     * under selection changes.
+     */
+    public function undatedTime(int $projectId, int $userId): array
+    {
+        [$records, $trackedBySubtask, $taskMeta] = $this->gatherUntrackedInputs($projectId, $this->canReportOnOthers($projectId, $userId) ? null : $userId);
+
+        return self::findUntrackedSubtaskTime($records, $trackedBySubtask, $taskMeta);
     }
 
     /**

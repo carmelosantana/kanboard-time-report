@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.12.0 — Unreleased
 
+- Agents can read time reports over MCP: the new `timereport_hours` tool returns the Time Report page's numbers for one project and date range. Needs McpServer 0.7.0.
 - Replaying an upgrade no longer duplicates manual hours, reimports completions or clears newer cache entries.
 
 ## 1.11.0 — 2026-12-11
