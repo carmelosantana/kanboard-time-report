@@ -95,6 +95,17 @@ TimeReport's card meters replace the third-party TaskProgressBar plugin. While b
 
 To roll back, restore the `plugins/TaskProgressBar` folder.
 
+## MCP tools
+
+With the [McpServer](https://github.com/carmelosantana/kanboard-mcp-server) plugin 0.7.0 or later, agents can read time reports. Without it nothing changes.
+
+`timereport_hours`, action `report`: the hours worked on one project between two dates, with the same numbers as the Time Report page. Read-only tokens may call it.
+
+- **Who is counted.** Every person with hours by default, without agents. `agents_excluded` shows what was left out. Use `scope=all` to add agents, `scope=self` for your own hours, or `user_ids` to pick people. Agents are recognized through the Agents plugin. Without it everyone counts as a person.
+- **Who may ask.** The same rule as the page. Project managers, and app admins who belong to the project, may report on others. Everyone else gets their own hours with `scope=self`, and any wider request is refused, never narrowed. To let an agent report on a team, give it the project manager role on that project.
+- **Days and weeks** follow the timezone and week start of the account the token belongs to, as on the page.
+- **Undated manual time** is reported apart from the totals. Dating it stays on the page.
+
 ## License
 
 MIT. See LICENSE for details.

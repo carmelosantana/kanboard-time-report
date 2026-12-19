@@ -30,7 +30,7 @@ const VERSION = 3;
 function version_1(PDO $pdo)
 {
     $pdo->exec("
-        CREATE TABLE timereport_task_summaries (
+        CREATE TABLE IF NOT EXISTS timereport_task_summaries (
             task_id INT NOT NULL,
             hash VARCHAR(64) NOT NULL DEFAULT '',
             summary TEXT NOT NULL,
@@ -41,8 +41,9 @@ function version_1(PDO $pdo)
         )
     ");
 
+    $clearCache = !has_table($pdo, 'timereport_aggregate_summaries');
     $pdo->exec("
-        CREATE TABLE timereport_aggregate_summaries (
+        CREATE TABLE IF NOT EXISTS timereport_aggregate_summaries (
             project_id INT NOT NULL,
             granularity VARCHAR(20) NOT NULL,
             row_key VARCHAR(64) NOT NULL,
@@ -55,7 +56,9 @@ function version_1(PDO $pdo)
         )
     ");
 
-    drop_legacy_metadata_cache($pdo);
+    if ($clearCache) {
+        drop_legacy_metadata_cache($pdo);
+    }
 }
 
 /**
@@ -82,8 +85,9 @@ function drop_legacy_metadata_cache(PDO $pdo)
  */
 function version_2(PDO $pdo)
 {
+    $dateCompletions = !has_table($pdo, 'timereport_subtask_completions');
     $pdo->exec("
-        CREATE TABLE timereport_subtask_completions (
+        CREATE TABLE IF NOT EXISTS timereport_subtask_completions (
             subtask_id INTEGER NOT NULL,
             user_id INTEGER NOT NULL DEFAULT 0,
             completed_at INTEGER NOT NULL DEFAULT 0,
@@ -91,10 +95,10 @@ function version_2(PDO $pdo)
             FOREIGN KEY(subtask_id) REFERENCES subtasks(id) ON DELETE CASCADE
         )
     ");
-    $pdo->exec('CREATE INDEX timereport_subtask_completions_at_idx ON timereport_subtask_completions(completed_at)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS timereport_subtask_completions_at_idx ON timereport_subtask_completions(completed_at)');
 
     $pdo->exec("
-        CREATE TABLE timereport_xp_cache (
+        CREATE TABLE IF NOT EXISTS timereport_xp_cache (
             user_id INTEGER NOT NULL,
             project_id INTEGER NOT NULL,
             xp INTEGER NOT NULL DEFAULT 0,
@@ -104,7 +108,9 @@ function version_2(PDO $pdo)
         )
     ");
 
-    backfill_subtask_completions($pdo);
+    if ($dateCompletions) {
+        backfill_subtask_completions($pdo);
+    }
 }
 
 /**
@@ -138,8 +144,9 @@ function backfill_subtask_completions(PDO $pdo)
  */
 function version_3(PDO $pdo)
 {
+    $copyHours = !has_table($pdo, 'timereport_manual_time');
     $pdo->exec("
-        CREATE TABLE timereport_manual_time (
+        CREATE TABLE IF NOT EXISTS timereport_manual_time (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             subtask_id INTEGER NOT NULL,
             user_id INTEGER NOT NULL DEFAULT 0,
@@ -148,10 +155,12 @@ function version_3(PDO $pdo)
             FOREIGN KEY(subtask_id) REFERENCES subtasks(id) ON DELETE CASCADE
         )
     ");
-    $pdo->exec('CREATE INDEX timereport_manual_time_subtask_idx ON timereport_manual_time(subtask_id)');
-    $pdo->exec('CREATE INDEX timereport_manual_time_at_idx ON timereport_manual_time(entered_at)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS timereport_manual_time_subtask_idx ON timereport_manual_time(subtask_id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS timereport_manual_time_at_idx ON timereport_manual_time(entered_at)');
 
-    backfill_undated_manual_time($pdo);
+    if ($copyHours) {
+        backfill_undated_manual_time($pdo);
+    }
 }
 
 /** Existing manual time (recorded minus timer-tracked) becomes one undated row per subtask. */
@@ -165,4 +174,13 @@ function backfill_undated_manual_time(PDO $pdo)
         FROM subtasks s
         WHERE $manual >= 0.01
     ");
+}
+
+// Only populate a newly created table. Replaying the import could undo later edits.
+function has_table(PDO $pdo, string $table): bool
+{
+    $st = $pdo->prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?");
+    $st->execute([$table]);
+
+    return $st->fetchColumn() !== false;
 }

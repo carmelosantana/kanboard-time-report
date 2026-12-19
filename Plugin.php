@@ -8,6 +8,7 @@ use Kanboard\Plugin\TimeReport\Api\TimeReportXpProcedure;
 use Kanboard\Plugin\TimeReport\Model\AiGate;
 use Kanboard\Plugin\TimeReport\Model\AiSummaryModel;
 use Kanboard\Plugin\TimeReport\Model\AiSummaryCache;
+use Kanboard\Plugin\TimeReport\Model\McpReport;
 use Kanboard\Plugin\TimeReport\Model\ProgressModel;
 use Kanboard\Plugin\TimeReport\Model\SubtaskCompletionStamp;
 use Kanboard\Plugin\TimeReport\Model\XpCache;
@@ -119,6 +120,12 @@ class Plugin extends Base
         });
     }
 
+    /** Local handlers behind mcp-tools.json, called by the McpServer plugin when it is installed. */
+    public function getMcpHandlers(): array
+    {
+        return ['reportHours' => (new McpReport($this->container))->reportHours(...)];
+    }
+
     /** True when the PHP runtime satisfies the >= 8.4 gate. $versionId override for tests. */
     public function isPhpCompatible(?int $versionId = null): bool
     {
@@ -147,7 +154,7 @@ class Plugin extends Base
 
     public function getPluginVersion(): string
     {
-        return '1.11.0';
+        return '1.12.0';
     }
 
     public function getPluginHomepage(): string

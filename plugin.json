@@ -1,7 +1,7 @@
 {
     "name": "TimeReport",
     "description": "Consultant hours reporting plus progress: subtask and time meters on board cards, project and milestone progress, and XP with levels. Pick a project and date range, choose breakdowns, optionally add an AI summary, copy as Markdown or export CSV.",
-    "version": "1.11.0",
+    "version": "1.12.0",
     "author": "Carmelo Santana",
     "license": "MIT",
     "homepage": "https://github.com/carmelosantana/kanboard-time-report",
@@ -9,7 +9,8 @@
     "php_version": ">=8.4",
     "recommends": [
         { "plugin": "AiConnector", "min_version": "1.7.0", "reason": "adds an AI narrative summary of the completed work (the report works fully without it), and attributes its AI spend for Purser" },
-        { "plugin": "Agents", "min_version": "0.3.0", "reason": "adds party XP totals: an owner's level includes their agents' work (progress works fully without it)" },
-        { "plugin": "Harbor", "min_version": "2.3.0", "reason": "styles TimeReport's integration settings and provides theme colors for reports and progress meters" }
+        { "plugin": "Agents", "min_version": "0.3.0", "reason": "adds party XP totals: an owner's level includes their agents' work (progress works fully without it), and lets reports leave agents out" },
+        { "plugin": "Harbor", "min_version": "2.3.0", "reason": "styles TimeReport's integration settings and provides theme colors for reports and progress meters" },
+        { "plugin": "McpServer", "min_version": "0.7.0", "reason": "lets agents read time reports" }
     ]
 }

@@ -1,0 +1,28 @@
+{
+    "plugin": "TimeReport",
+    "version": "1.12.0",
+    "tools": [
+        {
+            "name": "timereport_hours",
+            "title": "Time report hours",
+            "description": "Report the hours worked on one Kanboard project between two dates, with the same numbers as the TimeReport page. It covers every human with hours by default and leaves agents out. Totals always cover the whole report, even when rows are paged. Reporting on other people needs the project manager role, or an app admin who belongs to the project; anyone else must pass scope=self. Manual time with no entry date is shown apart and is not in the totals.",
+            "profiles": ["full", "admin"],
+            "readTokens": true,
+            "annotations": {"readOnlyHint": true},
+            "argumentSchemas": {
+                "project_id": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+                "start_date": {"type": "string", "maxLength": 10, "description": "First day, YYYY-MM-DD, in your Kanboard timezone."},
+                "end_date": {"type": "string", "maxLength": 10, "description": "Last day, inclusive, YYYY-MM-DD."},
+                "scope": {"type": "string", "enum": ["humans", "all", "self"], "description": "Default humans. all adds agents."},
+                "user_ids": {"type": "array", "items": {"type": "integer"}, "maxItems": 100, "description": "Only these people, agents allowed. Use instead of scope."},
+                "group_by": {"type": "string", "enum": ["user", "day", "week", "task", "total"], "description": "What each row sums. Default user."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Rows to return. Default 50."},
+                "offset": {"type": "integer", "minimum": 0, "description": "The next_offset of the previous page."}
+            },
+            "actions": [
+                {"name": "report", "handler": "reportHours", "params": {"required": ["project_id", "start_date", "end_date"], "optional": ["scope", "user_ids", "group_by", "limit", "offset"]}, "errors": []}
+            ]
+        }
+    ],
+    "errors": {}
+}
